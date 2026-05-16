@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zombie Studio</title>
+    <style>
+        /* ══════════════════════════════════════════
+            GLOBAL STYLES & VARIABLES
+           ══════════════════════════════════════════ */
+        :root {
+            --white: #ffffff;
+            --dim: #888888;
+            --blood: #8b0000;
+            --blood-bright: #ff3333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0a0a0a;
+            color: var(--white);
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* แถบเมนูด้านบน */
+        nav { 
+            display: flex; 
+            justify-content: center; 
+            gap: 15px; 
+            padding: 20px; 
+            background: #111; 
+            border-bottom: 1px solid #222; 
+        }
+        
+        nav button { 
+            background: transparent; 
+            color: #aaa; 
+            border: none; 
+            padding: 10px 20px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 14px; 
+            letter-spacing: 1px; 
+            transition: all 0.3s ease; 
+        }
+        
+        nav button:hover, nav button.active-btn { 
+            color: #fff; 
+            background: var(--blood); 
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.5); 
+        }
+
+        /* โครงสร้างหน้าเว็บย่อย */
+        .page { 
+            display: none; 
+            padding: 40px 20px; 
+            text-align: center; 
+        }
+        
+        .page.active { 
+            display: block; 
+        }
+
+        h2 {
+            font-size: 28px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        /* ══════════════════════════════════════════
+            CHANNELS PAGE STYLES
+           ══════════════════════════════════════════ */
+        .channels-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .channel-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 320px;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border: 2px solid #222;
+            text-decoration: none;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .channel-logo { 
+            font-size: 35px; 
+            color: #fff; 
+            width: 50px;
+            text-align: center;
+        }
+
+        .channel-info { 
+            flex: 1; 
+            z-index: 2; 
+            text-align: left;
+        }
+        
+        .channel-name { 
+            font-size: 24px; 
+            color: var(--white); 
+            letter-spacing: 3px; 
+            margin-bottom: 6px; 
+            transition: color 0.3s ease;
+        }
+        
+        .channel-btn:hover .channel-name { 
+            color: var(--blood-bright); 
+        }
+        
+        .channel-desc { 
+            font-size: 11px; 
+            color: var(--dim); 
+            letter-spacing: 1px; 
+        }
+
+        /* TikTok Glitch Effect */
+        .channel-btn.tiktok:hover {
+            background: rgba(0, 0, 0, 0.8);
+            border-color: #00f2fe;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .channel-btn.tiktok:hover .channel-logo.tiktok-logo {
+            animation: tiktokGlitch 0.3s infinite;
+            color: #fff;
+        }
+
+        @keyframes tiktokGlitch {
+            0% { transform: translate(0); text-shadow: -2px 0 #00f2fe, 2px 0 #fe0050; }
+            25% { transform: translate(-2px, 1px); text-shadow: 2px 0 #00f2fe, -2px 0 #fe0050; }
+            50% { transform: translate(2px, -1px); text-shadow: -2px 0 #00f2fe, 2px 0 #fe0050; }
+            75% { transform: translate(-1px, 2px); text-shadow: 2px 0 #00f2fe, -2px 0 #fe0050; }
+            100% { transform: translate(0); text-shadow: -2px 0 #00f2fe, 2px 0 #fe0050; }
+        }
+
+        /* YouTube Blood Pulse Effect */
+        .channel-btn.youtube:hover {
+            background: rgba(0, 0, 0, 0.8);
+            border-color: #ff0000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+        }
+
+        .channel-btn.youtube:hover .channel-logo {
+            animation: youtubeBloodPulse 1.2s ease-in-out infinite;
+            color: #ff0000;
+        }
+
+        @keyframes youtubeBloodPulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(255,0,0,0)); }
+            15% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(255,0,0,0.8)); }
+            30% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255,0,0,0.4)); }
+            45% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(255,0,0,0.8)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(255,0,0,0)); }
+        }
+
+        /* ══════════════════════════════════════════
+            MOVIES / SERIES PAGE STYLES
+           ══════════════════════════════════════════ */
+        .movies-grid {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .movie-card {
+            width: 290px;
+            background: #111;
+            border: 2px solid var(--blood);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.2);
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05) translateY(-5px);
+            border-color: var(--blood-bright);
+            box-shadow: 0 10px 25px rgba(255, 0, 0, 0.4);
+        }
+
+        .movie-thumbnail {
+            height: 180px;
+            background: linear-gradient(45deg, #1a0000, #330000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-bottom: 2px solid var(--blood);
+        }
+
+        .movie-thumbnail::before {
+            content: "🎬";
+            font-size: 50px;
+            opacity: 0.3;
+            transition: transform 0.4s ease;
+        }
+
+        .movie-card:hover .movie-thumbnail::before {
+            transform: scale(1.2) rotate(-10deg);
+            opacity: 0.6;
+        }
+
+        .movie-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--blood-bright);
+            color: #fff;
+            font-size: 11px;
+            padding: 3px 8px;
+            font-weight: bold;
+            border-radius: 3px;
+            letter-spacing: 1px;
+        }
+
+        .movie-info { 
+            padding: 20px; 
+            text-align: left; 
+        }
+        
+        .movie-title { 
+            font-size: 20px; 
+            color: #fff; 
+            margin: 0 0 8px 0; 
+            letter-spacing: 1px; 
+            font-weight: bold; 
+        }
+        
+        .movie-card:hover .movie-title { 
+            color: var(--blood-bright); 
+        }
+        
+        .movie-desc { 
+            font-size: 13px; 
+            color: var(--dim); 
+            line-height: 1.5; 
+            margin: 0 0 15px 0; 
+        }
+        
+        .movie-action { 
+            font-size: 12px; 
+            color: var(--blood-bright); 
+            font-weight: bold; 
+            letter-spacing: 2px; 
+            display: flex; 
+            align-items: center; 
+            gap: 5px; 
+        }
+
+        /* ══════════════════════════════════════════
+            CASTING PAGE STYLES (แก้ไขการเชื่อมต่อไฟล์ภาพในเครื่อง)
+           ══════════════════════════════════════════ */
+        .cast-container { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 30px; 
+            margin-top: 40px; 
+        }
+        
+        .qr-box {
+            width: 320px;
+            height: 320px;
+            border: 2px solid var(--blood);
+            background: #ffffff; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .qr-box:hover { 
+            transform: scale(1.02); 
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.5); 
+            border-color: var(--blood-bright);
+        }
+        
+        .qr-image {
+            max-width: 90%;
+            max-height: 90%;
+            z-index: 2; 
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .qr-box:hover .qr-image {
+            transform: scale(1.05);
+        }
+
+        .qr-box::after {
+            content: ''; 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 4px;
+            background: rgba(255, 0, 0, 0.8); 
+            box-shadow: 0 0 10px rgba(255, 0, 0, 1);
+            animation: scanline 3s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes scanline {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        .cast-text {
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .cast-title { 
+            font-size: 28px; 
+            margin-bottom: 12px; 
+            letter-spacing: 2px;
+        }
+        
+        .cast-desc { 
+            color: var(--dim); 
+            line-height: 1.6; 
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <button id="btn-channels" class="active-btn" onclick="showPage('channels')">CHANNELS</button>
+        <button id="btn-movies" onclick="showPage('movies')">MOVIES / SERIES</button>
+        <button id="btn-cast" onclick="showPage('cast')">CASTING</button>
+    </nav>
+
+    <section class="page active" id="page-channels">
+        <h2>CHANNELS</h2>
+        <p style="color: var(--dim); margin-bottom: 30px;">ติดตามทุกข่าวสารและคลิปวิดีโอสั้นจากเรา</p>
+        
+        <div class="channels-container">
+            <a class="channel-btn tiktok" href="https://www.tiktok.com/@zombiestudio_official" target="_blank">
+                <div class="channel-logo tiktok-logo">♬</div>
+                <div class="channel-info">
+                    <div class="channel-name">TIKTOK</div>
+                    <div class="channel-desc">SHORT HORROR ARCHIVES</div>
+                </div>
+            </a>
+
+            <a class="channel-btn youtube" href="https://www.youtube.com/@ZombieStudio_official" target="_blank">
+                <div class="channel-logo">▶</div>
+                <div class="channel-info">
+                    <div class="channel-name">YOUTUBE</div>
+                    <div class="channel-desc">FULL EPISODES & TAPES</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="page" id="page-movies">
+        <h2>MOVIES & ARCHIVED SERIES</h2>
+        <p style="color: var(--dim); margin-bottom: 30px;">เลือกรับชมผลงานภาพยนตร์และซีรีส์จากค่าย Zombie Studio</p>
+        
+        <div class="movies-grid">
+            <div class="movie-card" onclick="window.open('https://www.youtube.com/playlist?list=PLa7K-aMJSace3U9Tu-ts8cbU6iXf5lhqD', '_blank')">
+                <div class="movie-thumbnail">
+                    <div class="movie-badge">SERIES</div>
+                </div>
+                <div class="movie-info">
+                    <h3 class="movie-title">Nanno.exe SS1</h3>
+                    <p class="movie-desc">ระบบบันทึกความหลอนและบทลงโทษที่ไม่อาจหลีกเลี่ยง ร่วมเปิดแฟ้มข้อมูลลับคดีโรงเรียนหลอนได้แล้ววันนี้</p>
+                    <div class="movie-action">▶ WATCH PLAYLIST</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="page" id="page-cast">
+        <h2>STUDIO CASTING</h2>
+        <p style="color: var(--dim); margin-bottom: 30px;">ร่วมงานและร่วมเป็นส่วนหนึ่งในโปรเจกต์ถัดไปกับเรา</p>
+        
+        <div class="cast-container">
+            <div class="qr-box">
+                <img src="openchat-qr.jpg" alt="Zombie Studio OpenChat QR Code" class="qr-image">
+            </div>
+            <div class="cast-text">
+                <div class="cast-title">สมัครนักแสดง</div>
+                <div class="cast-desc">สแกน QR CODE ด้านบนเพื่อเข้าร่วมกลุ่ม OpenChat ของ Zombie Studio สำหรับอัปเดตการแคสติ้งนักแสดง ทีมงาน และโปรเจกต์ภาพยนตร์เรื่องใหม่ๆ ของค่าย</div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-btn'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('btn-' + pageId).classList.add('active-btn');
+        }
+    </script>
+</body>
+</html>
